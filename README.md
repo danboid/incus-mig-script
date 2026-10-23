@@ -136,6 +136,8 @@ python3 -m venv /root/gpu-env
 ```
 
 Adjust that last path to point to wherever you copied **gpu-stats.py**
+
+It wasn't until months after writing this I was pointed towards the [official nvitop metric collector script.](https://github.com/XuehaiPan/nvitop/tree/main/examples/collector-csv) 
  
 ## incus logging
  
