@@ -6,6 +6,14 @@
 
 # by Dan MacDonald
 
+# Ensure the user can manage incus (root or a member of incus-admin)
+if [ "$(id -u)" -ne 0 ] && ! id -nG | tr ' ' '\n' | grep -qx "incus-admin"; then
+    echo "Error: This script must be run as root or by a member of the 'incus-admin' group." >&2
+    echo "       Re-run with sudo, or add your user to the group: sudo usermod -aG incus-admin \$USER" >&2
+    echo "       (log out and back in afterwards for the group change to take effect)" >&2
+    exit 1
+fi
+
 # Ensure dependencies exist
 if ! command -v pwgen &> /dev/null; then
     echo "Error: 'pwgen' is not installed. Please run: sudo apt install pwgen"
@@ -216,7 +224,8 @@ else
     EXPIRY_DATE="None"
 fi
 
-if [ "$MIG_ENABLED" = true ] || [ -n "$PASSTHROUGH_PCI" ]; then
+# nvidia.runtime is a container-only option
+if [ "$INSTANCE_TYPE" = "container" ] && { [ "$MIG_ENABLED" = true ] || [ -n "$PASSTHROUGH_PCI" ]; }; then
     LAUNCH_FLAGS+=("--config" "nvidia.runtime=true")
 fi
 
@@ -245,8 +254,12 @@ if [ "$MIG_ENABLED" = true ]; then
     incus start "$INSTANCE_NAME"
 elif [ -n "$PASSTHROUGH_PCI" ]; then
     echo "Status: Attaching PCI Passthrough GPU ($PASSTHROUGH_PCI)..."
+    # The NVIDIA runtime hook only injects the driver libraries and nvidia-smi
+    # when the instance starts, so the GPU must be attached while it is stopped.
+    incus stop "$INSTANCE_NAME"
     incus config device add "$INSTANCE_NAME" gpu0 gpu pci="$PASSTHROUGH_PCI"
-    incus config set "$INSTANCE_NAME" nvidia.driver.capabilities all
+    [ "$INSTANCE_TYPE" = "container" ] && incus config set "$INSTANCE_NAME" nvidia.driver.capabilities all
+    incus start "$INSTANCE_NAME"
 fi
 
 # --- SSH SETUP ---
