@@ -2,7 +2,7 @@
 
 **incus-mig** automates the creation of Debian and Ubuntu [incus containers](https://linuxcontainers.org/incus/) and virtual machines, focusing on making it easy to attach a [NVIDIA MIG](https://docs.nvidia.com/datacenter/tesla/mig-user-guide/index.html) or a full NVIDIA PCI express GPU although doing any of that is optional. It can be otherwise used as a quick and easy way to create Debian and Ubuntu incus instances.
 
-This script requires root access and has to be run on an incus server that has been configured to use an incus managed network bridge interface, created and managed by incus.
+This script requires root access or that your user is a member of the incus-admin group and must be run on an incus server that has been [configured to use an incus managed network bridge interface, created and with DHCP managed by incus](https://github.com/danboid/incus-mig-script/blob/main/Proxmox_incus_bonded_managed_bridge.md).
 
 You must have the CUDA toolkit installed on the incus server and you need to have configured at least one MIG device (using [mig-parted](https://github.com/NVIDIA/mig-parted)) before running the script if you wish to use the -g or -m option to attach a MIG GPU. The incus-mig -g and -m (MIG GPU attach) options only work with containers. incus and incus-mig do not support attaching MIG GPUs to virtual machines.
 
